@@ -1,0 +1,11 @@
+📷 COLOCA AQUÍ TUS FOTOGRAFÍAS
+
+Nombres esperados (puedes cambiarlos en script.js → CONFIG.REGALOS → foto):
+
+  regalo1.jpg  → se muestra el 24 de diciembre
+  regalo2.jpg  → se muestra el 25 de diciembre
+  regalo3.jpg  → se muestra el 26 de diciembre
+
+Formatos admitidos: .jpg, .jpeg, .png, .webp
+Consejo: usa imágenes de 1200–1600 px por lado para que carguen rápido.
+Mientras no exista la foto, la ventana muestra un marco con un corazón.

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060d1c">
+  <meta name="description" content="Un árbol de Navidad mágico con tres sorpresas especiales.">
+  <title>Nuestra Navidad ✨</title>
+
+  <!-- Tipografías (si no hay internet, se usan fuentes del sistema como respaldo) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,500&family=Great+Vibes&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- =====================================================================
+       FONDO: cielo nocturno, estrellas, aurora y luces desenfocadas
+       ===================================================================== -->
+  <div class="sky" aria-hidden="true">
+    <div class="sky__stars sky__stars--a"></div>
+    <div class="sky__stars sky__stars--b"></div>
+    <div class="sky__aurora"></div>
+    <div class="bokeh" id="bokeh"></div>
+  </div>
+
+  <!-- Nieve lejana (detrás del árbol) -->
+  <canvas class="snow snow--back" id="snow-back" aria-hidden="true"></canvas>
+
+  <!-- =====================================================================
+       ESCENA PRINCIPAL
+       ===================================================================== -->
+  <main class="scene">
+
+    <!-- Frase navideña (edita aquí los textos) -->
+    <header class="headline">
+      <p class="headline__eyebrow">✦ Navidad <span id="year">2026</span> ✦</p>
+      <h1 class="headline__title">Feliz Navidad</h1>
+      <div class="headline__divider" aria-hidden="true"><span></span><i>✦</i><span></span></div>
+      <p class="headline__subtitle">Cada luz de este árbol brilla pensando en ti</p>
+    </header>
+
+    <!-- Escenario: árbol + regalos -->
+    <div class="stage" id="stage">
+      <div class="ground" aria-hidden="true"></div>
+      <div class="tree-halo" aria-hidden="true"></div>
+
+      <!-- Árbol construido con HTML + CSS (las luces y adornos se generan en script.js) -->
+      <div class="tree" id="tree" aria-hidden="true">
+        <div class="tree__trunk"></div>
+        <div class="tree__tier tree__tier--5"></div>
+        <div class="tree__tier tree__tier--4"></div>
+        <div class="tree__tier tree__tier--3"></div>
+        <div class="tree__tier tree__tier--2"></div>
+        <div class="tree__tier tree__tier--1"></div>
+        <div class="tree__decor" id="tree-decor"></div>
+        <div class="tree__sparkles" id="tree-sparkles"></div>
+        <div class="tree__star">
+          <span class="star__rays"></span>
+          <span class="star__glow"></span>
+          <span class="star__shape"></span>
+        </div>
+      </div>
+
+      <div class="tree-skirt" aria-hidden="true"></div>
+      <div class="glitter" id="glitter" aria-hidden="true"></div>
+
+      <!-- =================================================================
+           REGALOS
+           --x: posición horizontal · --b: altura desde abajo
+           --w / --h: ancho / alto · --z: profundidad
+           (El interior de cada caja se construye en script.js)
+           ================================================================= -->
+      <div class="gifts" id="gifts">
+        <!-- Decorativos · fila trasera -->
+        <div class="gift gift--deco gift--hat"                 style="--x:9;  --b:17; --w:12; --h:13; --z:1" aria-hidden="true"></div>
+        <div class="gift gift--deco gift--candy gift--cross"   style="--x:37; --b:17; --w:9;  --h:17; --z:1" aria-hidden="true"></div>
+        <div class="gift gift--deco gift--dots gift--cross"    style="--x:63; --b:17; --w:16; --h:8;  --z:1" aria-hidden="true"></div>
+        <div class="gift gift--deco gift--silver gift--cross gift--nobow" style="--x:90; --b:17; --w:12; --h:9; --z:1" aria-hidden="true"></div>
+        <div class="gift gift--deco gift--ruby"                style="--x:90; --b:26; --w:8;  --h:7;  --z:1" aria-hidden="true"></div>
+        <!-- Decorativos · pequeños al frente -->
+        <div class="gift gift--deco gift--gold"                style="--x:35.5; --b:8; --w:6;   --h:6;   --z:3" aria-hidden="true"></div>
+        <div class="gift gift--deco gift--snow gift--cross"    style="--x:64.5; --b:8; --w:6.5; --h:5.5; --z:3" aria-hidden="true"></div>
+
+        <!-- ★ Regalos especiales (interactivos) ★ -->
+        <button class="gift gift--special gift--s1" data-gift="1" type="button" style="--x:21; --b:8; --w:19; --h:17; --z:5"></button>
+        <button class="gift gift--special gift--s2" data-gift="2" type="button" style="--x:50; --b:8; --w:23; --h:20; --z:6"></button>
+        <button class="gift gift--special gift--s3" data-gift="3" type="button" style="--x:79; --b:8; --w:19; --h:18; --z:5"></button>
+      </div>
+    </div>
+
+    <p class="hint" id="hint" aria-live="polite"></p>
+  </main>
+
+  <!-- Nieve cercana (delante del árbol) -->
+  <canvas class="snow snow--front" id="snow-front" aria-hidden="true"></canvas>
+
+  <!-- =====================================================================
+       CONTROL DE MÚSICA AMBIENTAL
+       ===================================================================== -->
+  <div class="music" id="music-control">
+    <button class="music__btn" id="bg-toggle" type="button" aria-label="Reproducir música navideña" aria-pressed="false">
+      <svg class="music__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+      <span class="music__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </button>
+    <label class="music__vol">
+      <span class="sr-only">Volumen de la música navideña</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input class="range" type="range" id="bg-volume" min="0" max="1" step="0.01" value="0.45">
+    </label>
+  </div>
+
+  <!-- Elementos de audio (las rutas se configuran en script.js → CONFIG) -->
+  <audio id="bg-audio" loop preload="auto"></audio>
+  <audio id="gift-audio" loop preload="auto"></audio>
+
+  <!-- =====================================================================
+       PANTALLA DE BIENVENIDA (permite iniciar la música tras un clic)
+       ===================================================================== -->
+  <section class="intro" id="intro" aria-labelledby="intro-title">
+    <div class="intro__content">
+      <div class="intro__seal" aria-hidden="true"><span>♥</span></div>
+      <p class="intro__eyebrow">Una sorpresa para ti</p>
+      <h2 class="intro__title" id="intro-title">Nuestra Navidad</h2>
+      <p class="intro__text">
+        He preparado algo especial. Bajo el árbol te esperan tres regalos
+        y cada uno se abrirá en su propio día: el <strong>24</strong>,
+        el <strong>25</strong> y el <strong>26 de diciembre</strong>.
+      </p>
+      <button class="btn" id="intro-start" type="button">Encender el árbol <span aria-hidden="true">✨</span></button>
+      <p class="intro__note">🔊 Sube el volumen para vivirlo completo</p>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       VENTANA: SORPRESA (fotografía + canción)
+       ===================================================================== -->
+  <div class="modal modal--gift" id="gift-modal" role="dialog" aria-modal="true" aria-labelledby="gift-title" hidden>
+    <div class="modal__backdrop" data-close></div>
+
+    <article class="modal__card">
+      <button class="modal__close" type="button" data-close aria-label="Cerrar sorpresa">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+
+      <p class="modal__eyebrow" id="gift-eyebrow"></p>
+      <h2 class="modal__title" id="gift-title"></h2>
+
+      <figure class="photo" id="gift-photo">
+        <div class="photo__frame" id="gift-frame">
+          <img class="photo__img" alt="">
+          <div class="photo__placeholder">
+            <span class="photo__placeholder-heart" aria-hidden="true">♥</span>
+            <p>Aquí aparecerá tu fotografía</p>
+            <code id="gift-img-path"></code>
+          </div>
+          <span class="photo__shine" aria-hidden="true"></span>
+        </div>
+        <figcaption class="photo__caption" id="gift-message"></figcaption>
+      </figure>
+
+      <!-- Reproductor de la canción del regalo -->
+      <div class="player" id="gift-player">
+        <div class="player__disc" aria-hidden="true"></div>
+        <div class="player__info">
+          <p class="player__song"><span class="player__note" aria-hidden="true">♪</span> <span id="gift-song">Nuestra canción</span></p>
+          <div class="player__progress">
+            <span class="player__time" id="gift-time">0:00</span>
+            <input class="range" type="range" id="gift-seek" min="0" max="1000" value="0" aria-label="Progreso de la canción">
+            <span class="player__time" id="gift-duration">0:00</span>
+          </div>
+        </div>
+        <button class="player__play" id="gift-play" type="button" aria-label="Pausar canción">
+          <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+          <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5.5" width="4" height="13" rx="1.2" fill="currentColor"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.2" fill="currentColor"/></svg>
+        </button>
+        <label class="player__volume">
+          <span class="sr-only">Volumen de la canción</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <input class="range" type="range" id="gift-volume" min="0" max="1" step="0.01" value="0.9">
+        </label>
+        <p class="player__status" id="gift-status" hidden></p>
+      </div>
+
+      <div class="modal__actions">
+        <a class="btn" id="gift-link" href="#" target="_blank" rel="noopener noreferrer" hidden>
+          <span id="gift-link-text">Ver sorpresa especial</span>
+          <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <button class="btn btn--soft" type="button" data-close>Cerrar sorpresa</button>
+      </div>
+    </article>
+
+    <!-- Corazones y destellos -->
+    <div class="modal__fx" id="gift-fx" aria-hidden="true"></div>
+  </div>
+
+  <!-- =====================================================================
+       VENTANA: REGALO BLOQUEADO (cuenta regresiva)
+       ===================================================================== -->
+  <div class="modal modal--locked" id="locked-modal" role="dialog" aria-modal="true" aria-labelledby="locked-title" hidden>
+    <div class="modal__backdrop" data-close></div>
+
+    <article class="modal__card modal__card--small">
+      <button class="modal__close" type="button" data-close aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+
+      <div class="locked__icon" aria-hidden="true">
+        <svg viewBox="0 0 64 64">
+          <defs>
+            <linearGradient id="lockGold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fff1c4"/><stop offset=".45" stop-color="#f3c969"/><stop offset="1" stop-color="#a8741c"/>
+            </linearGradient>
+          </defs>
+          <path d="M20 29v-8a12 12 0 0 1 24 0v8" fill="none" stroke="url(#lockGold)" stroke-width="5" stroke-linecap="round"/>
+          <rect x="12" y="28" width="40" height="30" rx="7" fill="url(#lockGold)"/>
+          <circle cx="32" cy="40" r="4" fill="#5a3208"/><rect x="30.3" y="41" width="3.4" height="9" rx="1.5" fill="#5a3208"/>
+        </svg>
+      </div>
+
+      <p class="modal__eyebrow" id="locked-eyebrow"></p>
+      <h2 class="modal__title modal__title--sm" id="locked-title">Aún no es momento</h2>
+      <p class="locked__text">Este regalo se podrá abrir el <strong id="locked-date"></strong>.</p>
+
+      <div class="countdown" role="timer" aria-live="off">
+        <div class="countdown__item"><span id="cd-d">00</span><small>días</small></div>
+        <div class="countdown__item"><span id="cd-h">00</span><small>horas</small></div>
+        <div class="countdown__item"><span id="cd-m">00</span><small>min</small></div>
+        <div class="countdown__item"><span id="cd-s">00</span><small>seg</small></div>
+      </div>
+
+      <p class="locked__quote" id="locked-quote"></p>
+      <button class="btn" type="button" data-close>Esperaré con ilusión</button>
+    </article>
+  </div>
+
+  <!-- Notificaciones y efectos -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+
+  <noscript>
+    <p class="noscript">Activa JavaScript para disfrutar de esta sorpresa navideña ✨</p>
+  </noscript>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+🎵 COLOCA AQUÍ TUS CANCIONES
+
+Nombres esperados (puedes cambiarlos en script.js → CONFIG):
+
+  navidad.mp3  → música ambiental del árbol (suena en bucle)
+  regalo1.mp3  → canción del regalo del 24 de diciembre
+  regalo2.mp3  → canción del regalo del 25 de diciembre
+  regalo3.mp3  → canción del regalo del 26 de diciembre
+
+Formatos recomendados: .mp3 (compatible con todos los navegadores) o .m4a
+Mientras falte un archivo, la página lo indica con un aviso discreto.
